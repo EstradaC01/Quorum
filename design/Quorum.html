@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quorum — vote once, count it forever</title>
+<link rel="stylesheet" href="./styles.css" />
+<style>
+/* Page scaffolding — layout and web-scale sizing only; every color, font,
+   radius and shadow comes from ./styles.css (the Modernist system). */
+:root {
+  --leading: 28px;
+  --half: 14px;
+  --edge: clamp(20px, 5vw, 72px);
+  --measure: 58ch;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; text-wrap: pretty; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--edge); }
+.nav { padding-inline: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge))); }
+.nav a { white-space: nowrap; }
+.nav a[aria-current='location'] { color: var(--color-accent); }
+@media (max-width: 480px) { .nav a { display: none; } }
+
+/* — drawn structure — */
+.rule2 { height: 2px; border: 0; margin: 0; background: var(--color-divider); }
+
+.kicker {
+  display: block; font-size: 13px; line-height: var(--half);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--color-accent-700);
+  font-feature-settings: "tnum" 1;
+  margin: 0 0 calc(var(--leading) - var(--half));
+}
+
+/* — hero — */
+.hero { padding: calc(4 * var(--leading)) 0 calc(3 * var(--leading)); }
+.display {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: clamp(42px, 6.2vw, 84px);
+  line-height: clamp(44.5px, 6.57vw, 89px);
+  letter-spacing: -0.02em; margin: 0;
+  margin-left: -0.058em;
+  text-box: trim-both cap alphabetic;
+}
+.display .line { display: block; }
+.hero .sub { font-size: 17px; line-height: var(--leading); max-width: var(--measure);
+  margin: calc(1.5 * var(--leading) - 1cap) 0 0;
+  text-box: trim-both cap alphabetic; }
+.hero .row { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--leading); align-items: center; }
+.hero .lookup { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--leading);
+  padding-top: var(--leading); border-top: 2px solid var(--color-divider); max-width: 520px; }
+.hero .lookup label { font-size: 13px; color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  white-space: nowrap; }
+.hero .lookup .input { font-family: var(--font-body); }
+
+/* — stat row — */
+.stats { padding: calc(2.5 * var(--leading)) 0; }
+.stats .grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: calc(1.5 * var(--leading)) var(--leading); }
+.stat-num { font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: clamp(34px, 3.4vw, 48px); line-height: calc(2 * var(--leading));
+  color: var(--color-accent);
+  margin: 0; margin-left: -0.045em;
+  text-box: trim-both cap alphabetic; }
+.stat-label { font-size: 13px; line-height: var(--half); letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  margin: var(--half) 0 0; }
+
+/* — feature rows — */
+.features { padding: calc(3 * var(--leading)) 0 calc(2.5 * var(--leading)); }
+.feature { display: grid; grid-template-columns: minmax(64px, 160px) minmax(0, 420px) minmax(0, 1fr);
+  gap: var(--leading) clamp(24px, 4vw, 72px); align-items: baseline;
+  padding: calc(1.5 * var(--leading)) 0; }
+.feature + .feature { border-top: 2px solid var(--color-divider); }
+.f-num { position: relative; font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 15px; line-height: var(--leading); color: var(--color-text);
+  font-feature-settings: "tnum" 1; margin: 0; text-box: trim-both cap alphabetic; }
+.f-num::before { content: ""; position: absolute; left: -24px; top: calc(0.5cap - 5px);
+  width: 10px; height: 10px; background: var(--color-accent); }
+@media (max-width: 1280px) { .f-num::before { display: none; } }
+.f-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 24px; line-height: var(--leading); letter-spacing: -0.01em;
+  margin: 0; text-box: trim-both cap alphabetic; }
+.f-copy { font-size: 15.5px; line-height: var(--leading); margin: 0;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  max-width: 52ch; text-box: trim-both cap alphabetic; }
+.f-copy code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em;
+  background: var(--color-surface); padding: 0.1em 0.35em; }
+
+/* — object diagram split (no photography — the chain of on-chain objects
+   stands in for the imagery split; ink-on-ground, the system's own
+   drawn-structure grammar rather than a photograph) — */
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--leading) clamp(24px, 5vw, 96px); align-items: center;
+  padding: calc(2 * var(--leading)) 0 calc(3 * var(--leading)); }
+.split-title { font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 32px; line-height: calc(1.5 * var(--leading)); letter-spacing: -0.015em;
+  margin: 0; text-box: trim-both cap alphabetic; }
+.split-copy .note { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  margin: calc(var(--leading) - 1cap) 0 0; max-width: 48ch; text-box: trim-both cap alphabetic; }
+.chain { border: 2px solid var(--color-divider); }
+.chain-row { display: flex; align-items: center; gap: 0; padding: var(--space-4);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+.chain-row + .chain-row { border-top: 2px solid var(--color-divider); }
+.chain-tag { flex: none; width: 128px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--color-accent-700); }
+.chain-obj { color: var(--color-text); }
+.chain-arrow { flex: none; width: 28px; text-align: center; color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+
+/* — quote — */
+.quote { padding: calc(2.5 * var(--leading)) 0 calc(3.5 * var(--leading)); }
+.quote blockquote {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: clamp(24px, 2.6vw, 34px); line-height: calc(1.5 * var(--leading));
+  letter-spacing: -0.015em; max-width: 32ch; margin: 0;
+  text-indent: -0.496em;
+  text-box: trim-both cap alphabetic;
+}
+.quote figcaption { font-size: 15.5px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  margin: calc(2 * var(--leading) - 1cap) 0 0;
+  text-indent: -1.209em;
+  text-box: trim-both cap alphabetic; }
+
+@media (max-width: 720px) {
+  .quote blockquote, .quote figcaption { text-indent: 0; }
+}
+
+/* — red poster close — */
+.close { background: var(--color-accent); color: var(--color-bg); }
+.close .wrap { padding-top: calc(3 * var(--leading)); padding-bottom: calc(3 * var(--leading)); }
+.close h3 { font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: clamp(34px, 4.2vw, 56px); line-height: clamp(36px, 4.45vw, 59.4px);
+  letter-spacing: -0.015em; margin: 0; margin-left: -0.058em;
+  text-box: trim-both cap alphabetic; }
+.close h3 .line { display: block; }
+.close .row { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: calc(1.5 * var(--leading)); }
+.close .btn-ghost { color: var(--color-bg); border-color: var(--color-bg); }
+footer { padding: calc(2 * var(--leading)) 0; font-size: 13px; line-height: var(--leading);
+  color: color-mix(in srgb, var(--color-text) 70%, transparent); }
+footer a { color: inherit; }
+
+/* — responsive collapse — */
+@media (max-width: 880px) {
+  .feature { grid-template-columns: 1fr; gap: var(--half); }
+  .f-copy { max-width: var(--measure); }
+}
+@media (max-width: 720px) {
+  .hero { padding-top: calc(2.5 * var(--leading)); }
+  .stats .grid { grid-template-columns: repeat(2, 1fr); justify-content: start; }
+  .split { grid-template-columns: 1fr; }
+  .hero .lookup { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <span class="nav-brand">Quorum</span>
+  <a href="#mechanism" aria-current="location">Mechanism</a>
+  <a href="#chain">On-chain</a>
+  <a href="#start">Start</a>
+  <a href="https://github.com/EstradaC01/Quorum" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">View source</a>
+</nav>
+<div class="wrap">
+
+  <section class="hero">
+    <h1 class="display"><span class="line">Vote once,</span> <span class="line">count it forever.</span></h1>
+    <p class="sub">Quorum is a Move package for small orgs that need a proposal, a deadline and a tally nobody can dispute. Every address gets exactly one vote per proposal, enforced on-chain — not by an admin's spreadsheet.</p>
+    <div class="row">
+      <a href="#start" class="btn btn-primary">Start a DAO</a>
+      <a href="https://github.com/EstradaC01/Quorum" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Read the source</a>
+    </div>
+    <form class="lookup" onsubmit="return false">
+      <label for="lookup">Have a DAO object ID?</label>
+      <input id="lookup" class="input" type="text" placeholder="0x..." />
+      <button type="submit" class="btn btn-secondary">Go</button>
+    </form>
+  </section>
+
+  <hr class="rule2" />
+
+  <section class="stats" aria-label="Quorum, by the mechanism">
+    <div class="grid">
+      <div><p class="stat-num">1</p><p class="stat-label">Vote per address, per proposal — object-enforced</p></div>
+      <div><p class="stat-num">0</p><p class="stat-label">Off-chain tallies to trust</p></div>
+      <div><p class="stat-num">2+</p><p class="stat-label">Options per proposal, minimum</p></div>
+      <div><p class="stat-num">testnet</p><p class="stat-label">Live now on Sui</p></div>
+    </div>
+  </section>
+
+  <hr class="rule2" />
+
+  <section class="features" id="mechanism">
+    <span class="kicker">How Quorum votes</span>
+    <div class="feature">
+      <p class="f-num">01</p>
+      <h2 class="f-title">A proposal, fixed at birth</h2>
+      <p class="f-copy">An <code>AdminCap</code> holder opens a <code>Proposal</code> with its options and deadline set once, together. Nobody adds a choice mid-vote or moves the deadline after watching the tally — the shape of the question is locked before the first vote lands.</p>
+    </div>
+    <div class="feature">
+      <p class="f-num">02</p>
+      <h2 class="f-title">A receipt, not a row in a table</h2>
+      <p class="f-copy">Voting mints a <code>VoteReceipt</code> straight into the voter's wallet — non-transferable, unforgeable, and the reason a double vote can't happen: Sui already guarantees an object has exactly one owner, so that guarantee <em>is</em> the guard, not a lookup a bug could slip past.</p>
+    </div>
+    <div class="feature">
+      <p class="f-num">03</p>
+      <h2 class="f-title">A close, that closes</h2>
+      <p class="f-copy">Only the matching <code>AdminCap</code> can call <code>close()</code>, and once closed a <code>Proposal</code> stays closed — the final tally is emitted as an event and stands, permanently attributable to the org that ran the vote.</p>
+    </div>
+  </section>
+
+  <section class="split" id="chain">
+    <div class="split-copy">
+      <span class="kicker">The object model</span>
+      <h2 class="split-title">Every guarantee is an object, not a promise</h2>
+      <p class="note">Move has no built-in access-control list, so Quorum doesn't reach for one. Administration is a capability you hold or don't; a cast vote is a receipt you hold or don't. The chain enforces the org, not a database somewhere trusting the frontend to ask nicely.</p>
+    </div>
+    <div class="chain elev-sm" role="img" aria-label="Object flow: Dao and AdminCap are created together; the AdminCap authorizes opening a Proposal; voting mints a VoteReceipt; AdminCap authorizes closing the Proposal.">
+      <div class="chain-row">
+        <span class="chain-tag">create()</span>
+        <span class="chain-obj">Dao</span>
+        <span class="chain-arrow">+</span>
+        <span class="chain-obj">AdminCap</span>
+      </div>
+      <div class="chain-row">
+        <span class="chain-tag">open</span>
+        <span class="chain-obj">AdminCap</span>
+        <span class="chain-arrow">&rarr;</span>
+        <span class="chain-obj">Proposal</span>
+      </div>
+      <div class="chain-row">
+        <span class="chain-tag">vote()</span>
+        <span class="chain-obj">Proposal</span>
+        <span class="chain-arrow">&rarr;</span>
+        <span class="chain-obj">VoteReceipt</span>
+      </div>
+      <div class="chain-row">
+        <span class="chain-tag">close()</span>
+        <span class="chain-obj">AdminCap</span>
+        <span class="chain-arrow">&rarr;</span>
+        <span class="chain-obj">Proposal (closed)</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <figure>
+      <blockquote>&ldquo;We stopped arguing about who counted the votes. The chain counted them, and the receipt is sitting in everyone's wallet.&rdquo;</blockquote>
+      <figcaption>&mdash; an early Quorum org, testnet</figcaption>
+    </figure>
+  </section>
+
+</div>
+
+<section class="close" id="start">
+  <div class="wrap">
+    <h3><span class="line">Open your first proposal.</span></h3>
+    <div class="row">
+      <a href="https://github.com/EstradaC01/Quorum" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Start a DAO — free on testnet</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>Quorum is open source — <a href="https://github.com/EstradaC01/Quorum" target="_blank" rel="noopener noreferrer">github.com/EstradaC01/Quorum</a>.</footer>
+</div>
+</body>
+</html>
