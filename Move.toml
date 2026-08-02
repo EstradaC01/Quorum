@@ -1,0 +1,6 @@
+[package]
+name = "quorum"
+edition = "2024.beta"
+
+[addresses]
+quorum = "0x0"
