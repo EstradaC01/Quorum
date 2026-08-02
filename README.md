@@ -80,6 +80,7 @@ sui client call --package 0x9139335037e0df664fa104be5202704d3c95cc570bfbda0be180
 
 ## Frontend
 
-`app/` is a Next.js demo: connect a wallet, create a DAO, open a proposal,
-vote, and watch the tally update live from on-chain events. See
-[app/README.md](app/README.md) for setup.
+Live at [quorum-estradacarl.vercel.app](https://quorum-estradacarl.vercel.app):
+connect a wallet, create a DAO, open a proposal, vote, and watch the tally
+update live from on-chain events. Source is in [`app/`](app), see
+[app/README.md](app/README.md) for local setup.
