@@ -36,12 +36,12 @@ export default function ProposalPage({
   const now = useNow();
 
   if (isLoading) {
-    return <p className="mx-auto max-w-2xl px-6 py-16 text-sm text-neutral-400">Loading...</p>;
+    return <p className="mx-auto max-w-2xl px-6 py-16 text-sm text-muted">Loading...</p>;
   }
 
   if (!proposal) {
     return (
-      <p className="mx-auto max-w-2xl px-6 py-16 text-sm text-neutral-400">
+      <p className="mx-auto max-w-2xl px-6 py-16 text-sm text-muted">
         No proposal found at this address on the current network.
       </p>
     );
@@ -95,17 +95,19 @@ export default function ProposalPage({
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
-      <p className="text-xs uppercase tracking-wide text-neutral-500">
+      <span className="kicker">
         {proposal.closed ? "Closed proposal" : expired ? "Voting ended" : "Open proposal"}
-      </p>
-      <h1 className="mt-1 text-2xl font-semibold">{proposal.title}</h1>
+      </span>
+      <h1 className="text-3xl">{proposal.title}</h1>
       {!proposal.closed && !expired && (
-        <p className="mt-2 text-sm text-neutral-400">
+        <p className="mt-3 text-sm text-muted">
           Voting closes {new Date(deadline).toLocaleString()}.
         </p>
       )}
 
-      <div className="mt-8 space-y-3">
+      <hr className="rule2 mt-8" />
+
+      <div className="mt-8 space-y-5">
         {proposal.options.map((option, i) => {
           const votes = Number(proposal.tallies[i]);
           const pct = totalVotes ? Math.round((votes / totalVotes) * 100) : 0;
@@ -114,25 +116,33 @@ export default function ProposalPage({
           return (
             <div key={i}>
               <div className="flex items-center justify-between text-sm">
-                <span className={isMine ? "font-medium text-emerald-400" : ""}>
+                <span className={isMine ? "font-semibold" : ""}>
                   {option}
                   {isMine ? " (your vote)" : ""}
                 </span>
-                <span className="text-neutral-400">
+                <span className="text-muted font-mono text-xs">
                   {votes} · {pct}%
                 </span>
               </div>
-              <div className="mt-1 h-2 rounded-full bg-neutral-800">
+              <div
+                className="mt-2 h-2"
+                style={{ background: "var(--color-surface)" }}
+              >
                 <div
-                  className="h-2 rounded-full bg-neutral-100"
-                  style={{ width: `${pct}%` }}
+                  className="h-2"
+                  style={{
+                    width: `${pct}%`,
+                    background: isMine
+                      ? "var(--color-accent)"
+                      : "var(--color-neutral-600)",
+                  }}
                 />
               </div>
               {canVote && (
                 <button
                   onClick={() => castVote(i)}
                   disabled={pendingOption !== null}
-                  className="mt-2 rounded-md border border-neutral-700 px-3 py-1 text-xs hover:border-neutral-500 disabled:opacity-50"
+                  className="btn btn-secondary mt-3"
                 >
                   {pendingOption === i ? "Voting..." : `Vote ${option}`}
                 </button>
@@ -143,20 +153,21 @@ export default function ProposalPage({
       </div>
 
       {!account && (
-        <p className="mt-6 text-sm text-neutral-500">Connect a wallet to vote.</p>
+        <p className="mt-8 text-sm text-muted">Connect a wallet to vote.</p>
       )}
       {account && myVote !== null && myVote !== undefined && (
-        <p className="mt-6 text-sm text-neutral-500">
+        <p className="mt-8 text-sm text-muted">
           You already voted on this proposal.
         </p>
       )}
-      {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+      {error && (
+        <p className="mt-4 text-sm" style={{ color: "var(--color-accent-700)" }}>
+          {error}
+        </p>
+      )}
 
       {adminCapId && !proposal.closed && (
-        <button
-          onClick={closeProposal}
-          className="mt-8 rounded-md border border-neutral-700 px-4 py-2 text-sm hover:border-neutral-500"
-        >
+        <button onClick={closeProposal} className="btn btn-secondary mt-8">
           Close voting
         </button>
       )}

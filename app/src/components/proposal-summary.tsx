@@ -11,19 +11,14 @@ export function ProposalSummary({ proposalId }: { proposalId: string }) {
   const totalVotes = proposal.tallies.reduce((sum, t) => sum + Number(t), 0);
 
   return (
-    <Link
-      href={`/proposal/${proposalId}`}
-      className="block rounded-md border border-neutral-800 px-4 py-3 hover:border-neutral-600"
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{proposal.title}</span>
-        <span
-          className={`text-xs ${proposal.closed ? "text-neutral-500" : "text-emerald-400"}`}
-        >
+    <Link href={`/proposal/${proposalId}`} className="card">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-semibold">{proposal.title}</span>
+        <span className={`tag ${proposal.closed ? "tag-neutral" : "tag-accent"}`}>
           {proposal.closed ? "Closed" : "Open"}
         </span>
       </div>
-      <p className="mt-1 text-xs text-neutral-500">
+      <p className="mt-2 text-xs text-muted">
         {totalVotes} vote{totalVotes === 1 ? "" : "s"} cast
       </p>
     </Link>

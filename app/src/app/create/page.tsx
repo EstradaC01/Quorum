@@ -60,21 +60,20 @@ export default function CreateDaoPage() {
 
   return (
     <div className="mx-auto max-w-md px-6 py-16">
-      <h1 className="text-xl font-semibold">Start a new DAO</h1>
-      <p className="mt-2 text-sm text-neutral-400">
+      <span className="kicker">New organization</span>
+      <h1 className="text-3xl">Start a new DAO</h1>
+      <p className="mt-4 text-muted text-sm">
         This creates a shared <code>Dao</code> object and sends the admin
         capability to your wallet. Only you will be able to open or close
         proposals under it.
       </p>
 
       {!account ? (
-        <p className="mt-8 text-sm text-neutral-400">
-          Connect a wallet to continue.
-        </p>
+        <p className="mt-8 text-sm text-muted">Connect a wallet to continue.</p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           <div>
-            <label htmlFor="name" className="block text-sm text-neutral-300">
+            <label htmlFor="name" className="field-label">
               Org name
             </label>
             <input
@@ -83,16 +82,20 @@ export default function CreateDaoPage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="Barangay Devs"
               maxLength={100}
-              className="mt-1 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+              className="input"
             />
           </div>
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && (
+            <p className="text-sm" style={{ color: "var(--color-accent-700)" }}>
+              {error}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={submitting || !name.trim()}
-            className="w-full rounded-md bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 disabled:opacity-50"
+            className="btn btn-primary btn-block"
           >
             {submitting ? "Creating..." : "Create DAO"}
           </button>

@@ -84,12 +84,12 @@ export default function NewProposalPage({
   }
 
   if (loadingCap) {
-    return <p className="mx-auto max-w-md px-6 py-16 text-sm text-neutral-400">Loading...</p>;
+    return <p className="mx-auto max-w-md px-6 py-16 text-sm text-muted">Loading...</p>;
   }
 
   if (!adminCapId) {
     return (
-      <p className="mx-auto max-w-md px-6 py-16 text-sm text-neutral-400">
+      <p className="mx-auto max-w-md px-6 py-16 text-sm text-muted">
         Only the DAO&apos;s admin can open a proposal here.
       </p>
     );
@@ -97,11 +97,12 @@ export default function NewProposalPage({
 
   return (
     <div className="mx-auto max-w-md px-6 py-16">
-      <h1 className="text-xl font-semibold">Open a proposal</h1>
+      <span className="kicker">New proposal</span>
+      <h1 className="text-3xl">Open a proposal</h1>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5">
         <div>
-          <label htmlFor="title" className="block text-sm text-neutral-300">
+          <label htmlFor="title" className="field-label">
             Title
           </label>
           <input
@@ -109,25 +110,26 @@ export default function NewProposalPage({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Adopt Move for the next hackathon?"
-            className="mt-1 w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+            className="input"
           />
         </div>
 
         <div>
-          <span className="block text-sm text-neutral-300">Options</span>
-          <div className="mt-1 space-y-2">
+          <span className="field-label">Options</span>
+          <div className="space-y-2">
             {options.map((opt, i) => (
               <div key={i} className="flex gap-2">
                 <input
                   value={opt}
                   onChange={(e) => updateOption(i, e.target.value)}
-                  className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+                  className="input"
                 />
                 {options.length > 2 && (
                   <button
                     type="button"
                     onClick={() => removeOption(i)}
-                    className="px-2 text-neutral-500 hover:text-neutral-300"
+                    className="btn btn-secondary"
+                    aria-label={`Remove option ${i + 1}`}
                   >
                     ✕
                   </button>
@@ -138,14 +140,14 @@ export default function NewProposalPage({
           <button
             type="button"
             onClick={addOption}
-            className="mt-2 text-xs text-neutral-400 hover:text-neutral-200"
+            className="btn btn-ghost mt-2"
           >
             + Add option
           </button>
         </div>
 
         <div>
-          <label htmlFor="duration" className="block text-sm text-neutral-300">
+          <label htmlFor="duration" className="field-label">
             Voting window (hours)
           </label>
           <input
@@ -154,16 +156,20 @@ export default function NewProposalPage({
             min={1}
             value={durationHours}
             onChange={(e) => setDurationHours(Number(e.target.value))}
-            className="mt-1 w-32 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+            className="input w-32"
           />
         </div>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && (
+          <p className="text-sm" style={{ color: "var(--color-accent-700)" }}>
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-md bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 disabled:opacity-50"
+          className="btn btn-primary btn-block"
         >
           {submitting ? "Opening..." : "Open proposal"}
         </button>
